@@ -89,8 +89,6 @@ body.insess #credit{display:none}
     <div style="display:flex;justify-content:space-between;font-weight:700"><span id="gtxt"></span><span id="streak"></span></div>
     <div class="bar"><i id="gbar"></i></div>
     <div class="row" style="align-items:center;margin-top:8px"><label style="margin:0;flex:2">هدفي اليومي (آيات)</label><input id="goal" type="number" min="1" style="flex:1"></div>
-    <button class="btn alt" id="remindBtn" style="margin-top:8px;padding:10px;font-size:14px">🔔 ذكّرني بهدفي اليومي</button>
-    <div class="note" id="remindNote" style="display:none"></div>
     <button class="btn gold" id="review" style="display:none"></button>
   </div>
   <div class="card">
@@ -108,13 +106,10 @@ body.insess #credit{display:none}
     <div class="seg" id="modeSeg"><button data-v="show" class="on">النص ظاهر</button><button data-v="hide">النص مخفي</button></div>
     <label>حساسية التصحيح</label>
     <div class="seg" id="sensSeg"><button data-v="easy" class="on">الحفظ والكلمات</button><button data-v="mid">متوسط</button><button data-v="strict">شامل التجويد</button></div>
-    <div class="note">«شامل التجويد» يعرض أحكام التجويد أثناء التسميع، لكنه لا يكتشف أخطاء التجويد من صوتك.</div>
     <label>نمط الجلسة</label>
     <div class="seg" id="kindSeg"><button data-v="rec" class="on">تسميع</button><button data-v="talq">تلقين: استمع ثم أعد</button><button data-v="listen">استماع فقط</button></div>
     <div class="row"><div><label>تكرار كل آية</label><select id="rep"><option>1</option><option>3</option><option>5</option><option>10</option></select></div>
     <div><label>سرعة الشيخ</label><select id="speed"><option value="0.75">بطيئة</option><option value="1" selected>عادية</option><option value="1.25">سريعة</option></select></div></div>
-    <div class="note">التكرار يعمل في نمطي التلقين والاستماع. وضع الاستماع لا يحتاج ميكروفون.</div>
-    <div class="note">السور والتفسير اللي حمّلتها قبل كده بتتفتح من غير إنترنت. الصوت يحتاج إنترنت.</div>
     <label>القارئ</label>
     <select id="reciter">
       <option value="Husary_128kbps">الشيخ محمود خليل الحصري</option>
@@ -452,26 +447,7 @@ function pauseListen(){listening=false;if(audio)audio.pause();setState(false);$(
 function finishListen(){listening=false;if(audio){try{audio.pause()}catch(_){}}try{localStorage.removeItem('resume')}catch(_){}
   show('home');history();goalUI();resumeUI()}
 
-// ---------- تذكير الهدف اليومي ----------
-function remindUI(){const on=localStorage.getItem('remind')==='1'&&('Notification'in window)&&Notification.permission==='granted';
-  $('#remindBtn').textContent=on?'🔔 التذكير شغال (اضغط للإيقاف)':'🔔 ذكّرني بهدفي اليومي';
-  $('#remindNote').style.display=on?'block':'none';
-  if(on)$('#remindNote').textContent='التذكير بيتبعت لما المتصفح يسمح ويكون التطبيق مفتوح. مفيش تنبيه في الخلفية من غير سيرفر.'}
-$('#remindBtn').onclick=async()=>{
-  if(!('Notification'in window)){alert('متصفحك لا يدعم التنبيهات');return}
-  if(localStorage.getItem('remind')==='1'){localStorage.setItem('remind','0');remindUI();return}
-  try{const p=await Notification.requestPermission();
-    if(p==='granted'){localStorage.setItem('remind','1');remindUI();
-      try{new Notification('وَرَتِّلِ الْقُرْآنَ',{body:'هنفكّرك بهدفك اليومي لما تفتح التطبيق.'})}catch(_){}
-      $('#remindNote').textContent='تم تفعيل التذكير ✅ بيتبعت لما المتصفح يسمح ويكون التطبيق مفتوح. مفيش تنبيه في الخلفية من غير سيرفر.';$('#remindNote').style.display='block'}
-    else{$('#remindNote').textContent='المتصفح رفض الإذن. فعّل التنبيهات من إعدادات الموقع في المتصفح.';$('#remindNote').style.display='block'}}
-  catch(e){alert('تعذر طلب إذن التنبيهات')}};
-function remindCheck(){if(localStorage.getItem('remind')!=='1')return;
-  if(!('Notification'in window)||Notification.permission!=='granted')return;
-  const today=dk(new Date());if(localStorage.getItem('remindLast')===today)return;
-  const c=days()[today]||0,g=gl();if(c>=g)return;if(new Date().getHours()<15)return;
-  try{new Notification('وَرَتِّلِ الْقُرْآنَ 📖',{body:`فاضل ${toAr(g-c)} آية على هدفك النهارده. تعال نكمّل.`});localStorage.setItem('remindLast',today)}catch(_){}}
-setInterval(remindCheck,30*60*1000);
+
 
 (()=>{const o=localStorage.getItem('weak');if(!o)return;const l=errs();JSON.parse(o).forEach(x=>{if(!l.some(e=>e.sr===x.s&&e.ay===x.ay))l.push({id:x.s+':'+x.ay+':-1',sr:x.s,ay:x.ay,k:-1,w:'',said:'',tx:'',n:1,at:Date.now()})});saveErrs(l);localStorage.removeItem('weak')})();
 let dip=null;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -479,7 +455,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;if(!standalo
 $('#inst').onclick=async()=>{if(!dip)return;dip.prompt();await dip.userChoice;dip=null;$('#inst').style.display='none'};
 addEventListener('appinstalled',()=>$('#inst').style.display='none');
 if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone)$('#iosNote').style.display='block';
-history();goalUI();applyView();loadSurahs();resumeUI();renderBms();remindUI();remindCheck();
+history();goalUI();applyView();loadSurahs();resumeUI();renderBms();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
