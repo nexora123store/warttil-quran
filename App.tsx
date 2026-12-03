@@ -339,7 +339,7 @@ export default function App() {
         </main>
       )}
 
-      <footer>وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا <span>نسخة تأسيسية قابلة للتطوير</span></footer>
+      <footer>وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا <span>نسخة تأسيسية قابلة للتطوير</span><span>created by mahmoud Mohamed</span></footer>
     </div>
   );
 }
