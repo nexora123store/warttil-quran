@@ -71,6 +71,9 @@ body.night{--bg:#0e1a17;--card:#15261f;--ink:#e6efe9;--mute:#9db3aa;--line:#2a44
 .ew{background:var(--bad);color:#fff;border-radius:6px;padding:0 3px}
 .ecard .row .btn{margin-top:8px;font-size:15px;padding:10px}
 .w.tgt{text-decoration:underline wavy var(--bad);text-underline-offset:8px}
+#credit{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:6px 0 calc(6px + env(safe-area-inset-bottom));text-align:center;font:600 12px Cairo,sans-serif;color:var(--mute);direction:ltr;pointer-events:none;z-index:5}
+body:not(.insess) main{padding-bottom:50px}
+body.insess #credit{display:none}
 </style>
 </head>
 <body>
@@ -156,6 +159,7 @@ body.night{--bg:#0e1a17;--card:#15261f;--ink:#e6efe9;--mute:#9db3aa;--line:#2a44
 </section>
 
 </main>
+<div id="credit">created by mahmoud Mohamed</div>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="sync.js?v=3"></script>
@@ -373,7 +377,7 @@ function finish(){
   show('report');
 }
 $('#again').onclick=()=>{history();goalUI();if(S.back==='errors'){renderErrs();show('errors')}else show('home')};
-function show(id){['home','session','report','errors'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id));window.scrollTo(0,0)}
+function show(id){['home','session','report','errors'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id));document.body.classList.toggle('insess',id==='session');window.scrollTo(0,0)}
 
 (()=>{const o=localStorage.getItem('weak');if(!o)return;const l=errs();JSON.parse(o).forEach(x=>{if(!l.some(e=>e.sr===x.s&&e.ay===x.ay))l.push({id:x.s+':'+x.ay+':-1',sr:x.s,ay:x.ay,k:-1,w:'',said:'',tx:'',n:1,at:Date.now()})});saveErrs(l);localStorage.removeItem('weak')})();
 let dip=null;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
